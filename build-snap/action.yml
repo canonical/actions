@@ -82,7 +82,7 @@ runs:
   - id: setup-snapcraft
     shell: bash
     env:
-      ARCHES: '{"X86": "i386", "X64": "amd64", "ARM": "armhf", "ARM64": "arm64"}'
+      ARCHES: '{"X86": "i386", "X64": "amd64", "ARM": "armhf", "ARM64": "arm64", "PPC64LE": "ppc64el", "S390X": "s390x"}'
       SNAPCRAFT_CHANNEL: ${{ inputs.snapcraft-channel }}
       TOOLS_CHANNEL: ${{ inputs.tools-channel }}
     run: |

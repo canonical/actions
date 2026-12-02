@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       channel:
-        description: Snap channel to close
+        description: Snap channel to close (`edge/pr-<number>` by default)
         type: string
         default: ''
       name:

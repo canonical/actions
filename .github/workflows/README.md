@@ -9,13 +9,12 @@ Pin `<ref>` to a reviewed commit.
 ## Building
 
 `reusable-snap.yml` requires `architecture`.
-It selects `ubuntu-latest` for amd64 and riscv64, `ubuntu-26.04-arm` for arm64, and the self-hosted labels `self-hosted`, the architecture,
-and `medium` otherwise.
+It selects `ubuntu-latest` for amd64 and riscv64, `ubuntu-26.04-arm` for arm64, and [`self-hosted`, architecture, `medium`], otherwise.
 Set `runner` to override this selection, for example to use `ubuntu-latest` for a Launchpad remote build.
 Remote builds require the optional `launchpad-credentials` secret and explicit `launchpad-accept-public-upload: true`.
 
 The caller can configure `timeout-minutes` (default 90), `repository`, `ref`, `checkout-lfs`, `fetch-depth` (default 0), `snapcraft-channel`,
-`review`, `review-opts`, `publish`, `publish-channel` and `upload-artifact`.
+`snap-review`, `snap-review-opts`, `publish`, `publish-channel` and `upload-artifact`.
 The `snapcraft-token` secret is required when publishing.
 Publishing is enabled by default, but it occurs only for pull requests from the caller repository.
 The default publish channel is `edge/pr-<number>`.
@@ -26,8 +25,10 @@ The optional `prepare` input contains Bash commands executed after checkout and 
 It receives `SNAP_ARCHITECTURE`.
 Tests belong in dependent caller jobs, not in this build workflow.
 
-The `artifact-name` output is the uploaded artifact filename and `revision` is the Snap Store revision for a successful publication.
-By default, the built snap is uploaded as an artifact even when publishing fails or is impossible.
+The `artifact-name` output is the uploaded artifact filename, `revision` is the Snap Store revision for a successful publication, and `channel`
+is the channel used for a successful publication.
+By default, the built snap is uploaded as an artifact unless publishing succeeds. Set `upload-artifact: true` to always upload or
+`upload-artifact: false` to never upload.
 Matrix callers should collect individual results explicitly.
 
 ## Closing

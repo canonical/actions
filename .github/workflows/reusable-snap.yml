@@ -35,10 +35,12 @@ on:
       snapcraft-channel:
         type: string
         default: stable
-      review:
+      snap-review:
+        description: Whether to run snap review
         type: boolean
         default: true
-      review-opts:
+      snap-review-opts:
+        description: Additional options to pass to snap review
         type: string
         default: ''
       launchpad-accept-public-upload:
@@ -49,11 +51,13 @@ on:
         type: boolean
         default: true
       publish-channel:
+        description: Snap channel to publish to (`edge/pr-<number>` by default)
         type: string
         default: ''
       upload-artifact:
-        type: boolean
-        default: true
+        description: Upload the snap artifact (`true` always, `false` never, empty only if not publishing or publication fails)
+        type: string
+        default: ''
     secrets:
       snapcraft-token:
         required: false
@@ -66,6 +70,9 @@ on:
       revision:
         description: Revision uploaded to the Snap Store
         value: ${{ jobs.build.outputs.revision }}
+      channel:
+        description: Channel published to the Snap Store
+        value: ${{ jobs.build.outputs.channel }}
 
 permissions: {}
 
@@ -83,11 +90,12 @@ jobs:
     outputs:
       artifact-name: ${{ steps.build-snap.outputs.snap-name }}
       revision: ${{ steps.publish-snap.outputs.revision }}
+      channel: ${{ steps.publish-snap.outputs.channel }}
     steps:
     - name: Check out code
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       with:
-        repository: ${{ inputs.repository || github.repository }}
+        repository: ${{ inputs.repository }}
         ref: ${{ inputs.ref }}
         lfs: ${{ inputs.checkout-lfs }}
         fetch-depth: ${{ inputs.fetch-depth }}
@@ -114,8 +122,8 @@ jobs:
       with:
         architecture: ${{ inputs.architecture }}
         snapcraft-channel: ${{ inputs.snapcraft-channel }}
-        review: ${{ inputs.review }}
-        review-opts: ${{ inputs.review-opts }}
+        review: ${{ inputs.snap-review }}
+        review-opts: ${{ inputs.snap-review-opts }}
         launchpad-credentials: ${{ secrets.launchpad-credentials }}
         launchpad-accept-public-upload: ${{ inputs.launchpad-accept-public-upload }}
 
@@ -133,9 +141,10 @@ jobs:
         if [ -n "$revision" ]; then
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
         fi
+        echo "channel=$PUBLISH_CHANNEL" >> "$GITHUB_OUTPUT"
 
     - name: Store snap as artifact
-      if: ${{ always() && steps.build-snap.outcome == 'success' && (inputs.upload-artifact || steps.publish-snap.outcome == 'failure') }}
+      if: ${{ always() && steps.build-snap.outcome == 'success' && (inputs.upload-artifact == 'true' || (inputs.upload-artifact == '' && steps.publish-snap.outcome != 'success')) }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
         name: ${{ steps.build-snap.outputs.snap-name }}

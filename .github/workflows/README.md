@@ -26,7 +26,8 @@ It receives `SNAP_ARCHITECTURE`.
 Tests belong in dependent caller jobs, not in this build workflow.
 
 The `artifact-name` output is the uploaded artifact filename, `revision` is the Snap Store revision for a successful publication, and `channel`
-is the channel used for a successful publication.
+is the channel used for a successful publication. `runner` is the JSON-encoded selected runner; use `fromJSON` when consuming it to recover
+the runner string or self-hosted label array.
 By default, the built snap is uploaded as an artifact unless publishing succeeds. Set `upload-artifact: true` to always upload or
 `upload-artifact: false` to never upload.
 Matrix callers should collect individual results explicitly.

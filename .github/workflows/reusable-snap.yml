@@ -73,6 +73,9 @@ on:
       channel:
         description: Channel published to the Snap Store
         value: ${{ jobs.build.outputs.channel }}
+      runner:
+        description: JSON-encoded runner selection for the build job
+        value: ${{ jobs.build.outputs.runner }}
 
 permissions: {}
 
@@ -91,6 +94,11 @@ jobs:
       artifact-name: ${{ steps.build-snap.outputs.snap-name }}
       revision: ${{ steps.publish-snap.outputs.revision }}
       channel: ${{ steps.publish-snap.outputs.channel }}
+      runner: >-
+        ${{ toJSON(inputs.runner ||
+            contains(fromJSON('["amd64","riscv64"]'), inputs.architecture) && 'ubuntu-latest' ||
+            inputs.architecture == 'arm64' && 'ubuntu-26.04-arm' ||
+            fromJSON(format('["self-hosted","{0}","medium"]', inputs.architecture))) }}
     steps:
     - name: Check out code
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2

@@ -76,6 +76,9 @@ on:
       runner:
         description: JSON-encoded runner selection for the build job
         value: ${{ jobs.build.outputs.runner }}
+      native-build:
+        description: Whether the snap was built on a runner matching its architecture
+        value: ${{ jobs.build.outputs.native-build }}
 
 permissions: {}
 
@@ -99,6 +102,8 @@ jobs:
             contains(fromJSON('["amd64","riscv64"]'), inputs.architecture) && 'ubuntu-latest' ||
             inputs.architecture == 'arm64' && 'ubuntu-26.04-arm' ||
             fromJSON(format('["self-hosted","{0}","medium"]', inputs.architecture))) }}
+      native-build: >-
+        ${{ inputs.architecture == fromJSON('{"X86":"i386","X64":"amd64","ARM":"armhf","ARM64":"arm64","PPC64LE":"ppc64el","S390X":"s390x"}')[runner.arch] }}
     steps:
     - name: Check out code
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2

@@ -118,7 +118,7 @@ jobs:
 
     - name: Build the snap
       id: build-snap
-      uses: canonical/actions/build-snap@78e8dd5f693653767f2c60c4a6a421a1ebed35af # release @ 2025.06.05
+      uses: canonical/actions/build-snap@0b71f29e78ec7ff93718b86f44e3529150b1a7e2 # release @ 2025.06.05
       with:
         architecture: ${{ inputs.architecture }}
         snapcraft-channel: ${{ inputs.snapcraft-channel }}

@@ -110,7 +110,7 @@ jobs:
 
     - name: Require consent for remote builds
       if: >-
-        ${{ inputs.architecture != fromJSON('{"X86":"i386","X64":"amd64","ARM":"armhf","ARM64":"arm64"}')[runner.arch] &&
+        ${{ inputs.architecture != fromJSON('{"X86":"i386","X64":"amd64","ARM":"armhf","ARM64":"arm64","PPC64LE":"ppc64el","S390X":"s390x"}')[runner.arch] &&
             !inputs.launchpad-accept-public-upload }}
       run: |
         echo "::error::Remote builds require launchpad-accept-public-upload: true"

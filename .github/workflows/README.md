@@ -27,9 +27,8 @@ The optional `prepare` input contains Bash commands executed after checkout and 
 It receives `SNAP_ARCHITECTURE`.
 Tests belong in dependent caller jobs, not in this build workflow.
 
-Outputs are prefixed by architecture (for example, `amd64-artifact-name`, `amd64-revision`, `amd64-channel`, `amd64-runner`,
-`amd64-native-build`, and `amd64-result`). `runner` is JSON-encoded; use `fromJSON` when consuming it to recover the runner string or
-self-hosted label array. `native-build` reports whether the runner matches the architecture, and `result` reports that matrix leg's job result.
+The common `channel` output is the channel requested for publication. Per-architecture outputs include `<arch>-artifact-name`,
+`<arch>-revision`, `<arch>-runner` (JSON-encoded and empty for remote builds), and `<arch>-result`.
 By default, the built snap is uploaded as an artifact unless publishing succeeds. Set `upload-artifact: true` to always upload or
 `upload-artifact: false` to never upload. Each architecture's outputs remain distinct when the reusable workflow runs its internal matrix.
 

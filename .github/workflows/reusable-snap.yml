@@ -68,21 +68,18 @@ on:
       launchpad-credentials:
         required: false
     outputs:
+      channel:
+        description: Channel used to publish snaps in this strategy
+        value: ${{ jobs.build.outputs.channel }}
       amd64-artifact-name:
         description: Filename of the amd64 artifact
         value: ${{ jobs.build.outputs.amd64-artifact-name }}
       amd64-revision:
         description: Published amd64 Snap Store revision
         value: ${{ jobs.build.outputs.amd64-revision }}
-      amd64-channel:
-        description: Channel used to publish the amd64 snap
-        value: ${{ jobs.build.outputs.amd64-channel }}
       amd64-runner:
-        description: JSON-encoded runner selected for the amd64 build
+        description: JSON-encoded runner for a native amd64 build; empty for a remote build
         value: ${{ jobs.build.outputs.amd64-runner }}
-      amd64-native-build:
-        description: Whether the amd64 snap was built natively
-        value: ${{ jobs.build.outputs.amd64-native-build }}
       amd64-result:
         description: Result of the amd64 build
         value: ${{ jobs.build.outputs.amd64-result }}
@@ -92,15 +89,9 @@ on:
       armhf-revision:
         description: Published armhf Snap Store revision
         value: ${{ jobs.build.outputs.armhf-revision }}
-      armhf-channel:
-        description: Channel used to publish the armhf snap
-        value: ${{ jobs.build.outputs.armhf-channel }}
       armhf-runner:
-        description: JSON-encoded runner selected for the armhf build
+        description: JSON-encoded runner for a native armhf build; empty for a remote build
         value: ${{ jobs.build.outputs.armhf-runner }}
-      armhf-native-build:
-        description: Whether the armhf snap was built natively
-        value: ${{ jobs.build.outputs.armhf-native-build }}
       armhf-result:
         description: Result of the armhf build
         value: ${{ jobs.build.outputs.armhf-result }}
@@ -110,15 +101,9 @@ on:
       arm64-revision:
         description: Published arm64 Snap Store revision
         value: ${{ jobs.build.outputs.arm64-revision }}
-      arm64-channel:
-        description: Channel used to publish the arm64 snap
-        value: ${{ jobs.build.outputs.arm64-channel }}
       arm64-runner:
-        description: JSON-encoded runner selected for the arm64 build
+        description: JSON-encoded runner for a native arm64 build; empty for a remote build
         value: ${{ jobs.build.outputs.arm64-runner }}
-      arm64-native-build:
-        description: Whether the arm64 snap was built natively
-        value: ${{ jobs.build.outputs.arm64-native-build }}
       arm64-result:
         description: Result of the arm64 build
         value: ${{ jobs.build.outputs.arm64-result }}
@@ -128,15 +113,9 @@ on:
       i386-revision:
         description: Published i386 Snap Store revision
         value: ${{ jobs.build.outputs.i386-revision }}
-      i386-channel:
-        description: Channel used to publish the i386 snap
-        value: ${{ jobs.build.outputs.i386-channel }}
       i386-runner:
-        description: JSON-encoded runner selected for the i386 build
+        description: JSON-encoded runner for a native i386 build; empty for a remote build
         value: ${{ jobs.build.outputs.i386-runner }}
-      i386-native-build:
-        description: Whether the i386 snap was built natively
-        value: ${{ jobs.build.outputs.i386-native-build }}
       i386-result:
         description: Result of the i386 build
         value: ${{ jobs.build.outputs.i386-result }}
@@ -146,15 +125,9 @@ on:
       ppc64el-revision:
         description: Published ppc64el Snap Store revision
         value: ${{ jobs.build.outputs.ppc64el-revision }}
-      ppc64el-channel:
-        description: Channel used to publish the ppc64el snap
-        value: ${{ jobs.build.outputs.ppc64el-channel }}
       ppc64el-runner:
-        description: JSON-encoded runner selected for the ppc64el build
+        description: JSON-encoded runner for a native ppc64el build; empty for a remote build
         value: ${{ jobs.build.outputs.ppc64el-runner }}
-      ppc64el-native-build:
-        description: Whether the ppc64el snap was built natively
-        value: ${{ jobs.build.outputs.ppc64el-native-build }}
       ppc64el-result:
         description: Result of the ppc64el build
         value: ${{ jobs.build.outputs.ppc64el-result }}
@@ -164,15 +137,9 @@ on:
       riscv64-revision:
         description: Published riscv64 Snap Store revision
         value: ${{ jobs.build.outputs.riscv64-revision }}
-      riscv64-channel:
-        description: Channel used to publish the riscv64 snap
-        value: ${{ jobs.build.outputs.riscv64-channel }}
       riscv64-runner:
-        description: JSON-encoded runner selected for the riscv64 build
+        description: JSON-encoded runner for a native riscv64 build; empty for a remote build
         value: ${{ jobs.build.outputs.riscv64-runner }}
-      riscv64-native-build:
-        description: Whether the riscv64 snap was built natively
-        value: ${{ jobs.build.outputs.riscv64-native-build }}
       riscv64-result:
         description: Result of the riscv64 build
         value: ${{ jobs.build.outputs.riscv64-result }}
@@ -182,15 +149,9 @@ on:
       s390x-revision:
         description: Published s390x Snap Store revision
         value: ${{ jobs.build.outputs.s390x-revision }}
-      s390x-channel:
-        description: Channel used to publish the s390x snap
-        value: ${{ jobs.build.outputs.s390x-channel }}
       s390x-runner:
-        description: JSON-encoded runner selected for the s390x build
+        description: JSON-encoded runner for a native s390x build; empty for a remote build
         value: ${{ jobs.build.outputs.s390x-runner }}
-      s390x-native-build:
-        description: Whether the s390x snap was built natively
-        value: ${{ jobs.build.outputs.s390x-native-build }}
       s390x-result:
         description: Result of the s390x build
         value: ${{ jobs.build.outputs.s390x-result }}
@@ -213,47 +174,34 @@ jobs:
       matrix:
         architecture: ${{ fromJSON(inputs.architectures != '[]' && inputs.architectures || format('["{0}"]', inputs.architecture)) }}
     outputs:
+      channel: ${{ inputs.publish-channel || format('edge/pr-{0}', github.event.number) }}
       amd64-artifact-name: ${{ steps.record.outputs['amd64-artifact-name'] }}
       amd64-revision: ${{ steps.record.outputs['amd64-revision'] }}
-      amd64-channel: ${{ steps.record.outputs['amd64-channel'] }}
       amd64-runner: ${{ steps.record.outputs['amd64-runner'] }}
-      amd64-native-build: ${{ steps.record.outputs['amd64-native-build'] }}
       amd64-result: ${{ steps.record.outputs['amd64-result'] }}
       armhf-artifact-name: ${{ steps.record.outputs['armhf-artifact-name'] }}
       armhf-revision: ${{ steps.record.outputs['armhf-revision'] }}
-      armhf-channel: ${{ steps.record.outputs['armhf-channel'] }}
       armhf-runner: ${{ steps.record.outputs['armhf-runner'] }}
-      armhf-native-build: ${{ steps.record.outputs['armhf-native-build'] }}
       armhf-result: ${{ steps.record.outputs['armhf-result'] }}
       arm64-artifact-name: ${{ steps.record.outputs['arm64-artifact-name'] }}
       arm64-revision: ${{ steps.record.outputs['arm64-revision'] }}
-      arm64-channel: ${{ steps.record.outputs['arm64-channel'] }}
       arm64-runner: ${{ steps.record.outputs['arm64-runner'] }}
-      arm64-native-build: ${{ steps.record.outputs['arm64-native-build'] }}
       arm64-result: ${{ steps.record.outputs['arm64-result'] }}
       i386-artifact-name: ${{ steps.record.outputs['i386-artifact-name'] }}
       i386-revision: ${{ steps.record.outputs['i386-revision'] }}
-      i386-channel: ${{ steps.record.outputs['i386-channel'] }}
       i386-runner: ${{ steps.record.outputs['i386-runner'] }}
-      i386-native-build: ${{ steps.record.outputs['i386-native-build'] }}
       i386-result: ${{ steps.record.outputs['i386-result'] }}
       ppc64el-artifact-name: ${{ steps.record.outputs['ppc64el-artifact-name'] }}
       ppc64el-revision: ${{ steps.record.outputs['ppc64el-revision'] }}
-      ppc64el-channel: ${{ steps.record.outputs['ppc64el-channel'] }}
       ppc64el-runner: ${{ steps.record.outputs['ppc64el-runner'] }}
-      ppc64el-native-build: ${{ steps.record.outputs['ppc64el-native-build'] }}
       ppc64el-result: ${{ steps.record.outputs['ppc64el-result'] }}
       riscv64-artifact-name: ${{ steps.record.outputs['riscv64-artifact-name'] }}
       riscv64-revision: ${{ steps.record.outputs['riscv64-revision'] }}
-      riscv64-channel: ${{ steps.record.outputs['riscv64-channel'] }}
       riscv64-runner: ${{ steps.record.outputs['riscv64-runner'] }}
-      riscv64-native-build: ${{ steps.record.outputs['riscv64-native-build'] }}
       riscv64-result: ${{ steps.record.outputs['riscv64-result'] }}
       s390x-artifact-name: ${{ steps.record.outputs['s390x-artifact-name'] }}
       s390x-revision: ${{ steps.record.outputs['s390x-revision'] }}
-      s390x-channel: ${{ steps.record.outputs['s390x-channel'] }}
       s390x-runner: ${{ steps.record.outputs['s390x-runner'] }}
-      s390x-native-build: ${{ steps.record.outputs['s390x-native-build'] }}
       s390x-result: ${{ steps.record.outputs['s390x-result'] }}
     steps:
     - name: Check out code
@@ -305,7 +253,6 @@ jobs:
         if [ -n "$revision" ]; then
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
         fi
-        echo "channel=$PUBLISH_CHANNEL" >> "$GITHUB_OUTPUT"
 
     - name: Store snap as artifact
       if: ${{ always() && steps.build-snap.outcome == 'success' && (inputs.upload-artifact == 'true' || (inputs.upload-artifact == '' && steps.publish-snap.outcome != 'success')) }}
@@ -322,7 +269,6 @@ jobs:
         BUILD_RESULT: ${{ job.status }}
         ARTIFACT_NAME: ${{ steps.build-snap.outputs.snap-name }}
         REVISION: ${{ steps.publish-snap.outputs.revision }}
-        CHANNEL: ${{ steps.publish-snap.outputs.channel }}
         RUNNER: >-
           ${{ toJSON(inputs.runner ||
               contains(fromJSON('["amd64","riscv64"]'), matrix.architecture) && 'ubuntu-latest' ||
@@ -337,10 +283,10 @@ jobs:
         {
           printf '%s-artifact-name=%s\n' "$ARCHITECTURE" "$ARTIFACT_NAME"
           printf '%s-revision=%s\n' "$ARCHITECTURE" "$REVISION"
-          printf '%s-channel=%s\n' "$ARCHITECTURE" "$CHANNEL"
-          printf '%s-runner=%s\n' "$ARCHITECTURE" "$RUNNER"
-          printf '%s-native-build=%s\n' "$ARCHITECTURE" "$NATIVE_BUILD"
           printf '%s-result=%s\n' "$ARCHITECTURE" "$BUILD_RESULT"
+          if [ "$NATIVE_BUILD" = "true" ]; then
+            printf '%s-runner=%s\n' "$ARCHITECTURE" "$RUNNER"
+          fi
         } >> "$GITHUB_OUTPUT"
 
     - if: ${{ failure() && runner.debug }}

@@ -1,14 +1,16 @@
 # Reusable snap workflows
 
-The reusable workflows build one architecture or close one snap channel per call.
-Callers own their event triggers, permissions, concurrency, matrix and any dependencies between jobs.
+The reusable workflows build one or more architectures or close one snap channel per call.
+Callers own their event triggers, permissions, concurrency and any dependencies between jobs.
 Other repositories can call them using `canonical/actions/.github/workflows/reusable-snap.yml@<ref>` and
 `canonical/actions/.github/workflows/reusable-close-snap.yml@<ref>`.
 Pin `<ref>` to a reviewed commit.
 
 ## Building
 
-`reusable-snap.yml` requires `architecture`.
+`reusable-snap.yml` accepts `architectures` as a JSON array of `amd64`, `armhf`, `arm64`, `i386`, `ppc64el`, `riscv64` or `s390x`,
+for example `'["amd64","arm64"]'`.
+For single-architecture callers, `architecture` remains available and defaults to `amd64`.
 It selects `ubuntu-latest` for amd64 and riscv64, `ubuntu-26.04-arm` for arm64, and [`self-hosted`, architecture, `medium`], otherwise.
 Set `runner` to override this selection, for example to use `ubuntu-latest` for a Launchpad remote build.
 Remote builds require the optional `launchpad-credentials` secret and explicit `launchpad-accept-public-upload: true`.
@@ -25,13 +27,11 @@ The optional `prepare` input contains Bash commands executed after checkout and 
 It receives `SNAP_ARCHITECTURE`.
 Tests belong in dependent caller jobs, not in this build workflow.
 
-The `artifact-name` output is the uploaded artifact filename, `revision` is the Snap Store revision for a successful publication, and `channel`
-is the channel used for a successful publication. `runner` is the JSON-encoded selected runner; use `fromJSON` when consuming it to recover
-the runner string or self-hosted label array. `native-build` is `true` when the selected runner's architecture matches the requested snap
-architecture, and `false` otherwise.
+Outputs are prefixed by architecture (for example, `amd64-artifact-name`, `amd64-revision`, `amd64-channel`, `amd64-runner`,
+`amd64-native-build`, and `amd64-result`). `runner` is JSON-encoded; use `fromJSON` when consuming it to recover the runner string or
+self-hosted label array. `native-build` reports whether the runner matches the architecture, and `result` reports that matrix leg's job result.
 By default, the built snap is uploaded as an artifact unless publishing succeeds. Set `upload-artifact: true` to always upload or
-`upload-artifact: false` to never upload.
-Matrix callers should collect individual results explicitly.
+`upload-artifact: false` to never upload. Each architecture's outputs remain distinct when the reusable workflow runs its internal matrix.
 
 ## Closing
 

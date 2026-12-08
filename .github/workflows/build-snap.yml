@@ -159,68 +159,26 @@ on:
 permissions: {}
 
 jobs:
-  prepare:
-    runs-on: ubuntu-latest
-    permissions: {}
-    outputs:
-      matrix: ${{ steps.prepare.outputs.matrix }}
-      channel: ${{ steps.prepare.outputs.channel }}
-    steps:
-    - id: prepare
-      env:
-        ARCHITECTURES: ${{ inputs.architectures }}
-        RUNNER_OVERRIDE: ${{ inputs.runner }}
-        PUBLISH_CHANNEL: ${{ inputs.publish-channel }}
-        EVENT_NAME: ${{ github.event_name }}
-        EVENT_NUMBER: ${{ github.event.number }}
-        RUN_NUMBER: ${{ github.run_number }}
-      run: |
-        matrix="$(jq --compact-output \
-          --arg runner "$RUNNER_OVERRIDE" \
-          'if type != "array" or length == 0 or any(.[]; type != "string" or (test("^[a-z0-9][a-z0-9_-]*$") | not)) then
-             error("architectures must be a non-empty JSON array of architecture names")
-           elif length != (unique | length) then
-             error("architectures must not contain duplicates")
-           else
-             map({
-               architecture: .,
-               runner: (if $runner != "" then $runner
-                        elif . == "s390x" then ["self-hosted", "s390x", "medium"]
-                        elif . == "ppc64el" then ["self-hosted", "ppc64el", "medium"]
-                        elif . == "arm64" then "ubuntu-26.04-arm"
-                        else "ubuntu-latest" end)
-             })
-           end' <<<"$ARCHITECTURES")"
-        echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
-
-        channel="$PUBLISH_CHANNEL"
-        if [ -z "$channel" ]; then
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            channel="edge/pr-$EVENT_NUMBER"
-          else
-            channel="edge/ci-$RUN_NUMBER"
-          fi
-        fi
-        case "$channel" in
-          *$'\n'*|*$'\r'*) echo "::error::Publish channel must be a single line"; exit 1 ;;
-        esac
-        echo "channel=$channel" >> "$GITHUB_OUTPUT"
-
   build:
     name: Snap (${{ matrix.architecture }})
-    needs: prepare
-    runs-on: ${{ matrix.runner }}
+    runs-on: >-
+      ${{ inputs.runner ||
+          matrix.architecture == 's390x' && fromJSON('["self-hosted","s390x","medium"]') ||
+          matrix.architecture == 'ppc64el' && fromJSON('["self-hosted","ppc64el","medium"]') ||
+          matrix.architecture == 'arm64' && 'ubuntu-26.04-arm' ||
+          'ubuntu-latest' }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     permissions:
       contents: read
     env:
       ARCHES: '{"X86":"i386","X64":"amd64","ARM":"armhf","ARM64":"arm64","PPC64LE":"ppc64el","RISCV64":"riscv64","S390X":"s390x"}'
+      PUBLISH_CHANNEL: ${{ inputs.publish-channel || (github.event_name == 'pull_request' && format('edge/pr-{0}', github.event.number) || format('edge/ci-{0}', github.run_number)) }}
     strategy:
       fail-fast: ${{ inputs.fail-fast }}
       matrix:
-        include: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+        architecture: ${{ fromJSON(inputs.architectures) }}
     outputs:
-      channel: ${{ needs.prepare.outputs.channel }}
+      channel: ${{ env.PUBLISH_CHANNEL }}
       amd64-artifact-name: ${{ steps.record.outputs.amd64-artifact-name }}
       amd64-revision: ${{ steps.record.outputs.amd64-revision }}
       amd64-runner: ${{ steps.record.outputs.amd64-runner }}
@@ -275,7 +233,7 @@ jobs:
         review: ${{ inputs.snap-review }}
         review-opts: ${{ inputs.snap-review-opts }}
         publish: ${{ inputs.publish && (github.event_name != 'pull_request' || github.repository == github.event.pull_request.head.repo.full_name) }}
-        publish-channel: ${{ needs.prepare.outputs.channel }}
+        publish-channel: ${{ env.PUBLISH_CHANNEL }}
         upload-artifact: ${{ inputs.upload-artifact }}
         snapcraft-token: ${{ secrets.snapcraft-token }}
         launchpad-credentials: ${{ secrets.launchpad-credentials }}
@@ -289,7 +247,12 @@ jobs:
         BUILD_RESULT: ${{ job.status }}
         ARTIFACT_NAME: ${{ steps.build-snap.outputs.snap-name }}
         REVISION: ${{ steps.build-snap.outputs.revision }}
-        RUNNER: ${{ toJSON(matrix.runner) }}
+        RUNNER: >-
+          ${{ toJSON(inputs.runner ||
+              matrix.architecture == 's390x' && fromJSON('["self-hosted","s390x","medium"]') ||
+              matrix.architecture == 'ppc64el' && fromJSON('["self-hosted","ppc64el","medium"]') ||
+              matrix.architecture == 'arm64' && 'ubuntu-26.04-arm' ||
+              'ubuntu-latest') }}
         NATIVE_BUILD: ${{ fromJSON(env.ARCHES)[runner.arch] == matrix.architecture }}
       run: |
         {

@@ -53,7 +53,7 @@ on:
       publish:
         description: Whether to publish; callers must restrict this to trusted events
         type: boolean
-        default: true
+        default: ${{ github.event_name == 'pull_request' && github.repository == github.event.pull_request.head.repo.full_name }}
       publish-channel:
         description: Snap channel to publish to (defaults to `edge/pr-<number>` or `edge/ci-<run_number>`)
         type: string

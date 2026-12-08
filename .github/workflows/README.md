@@ -17,7 +17,8 @@ Remote builds require the optional `launchpad-credentials` secret and explicit `
 The caller can configure `fail-fast` (default false), `timeout-minutes` (default 90), `repository`, `ref`, `checkout-lfs`, `fetch-depth`
 (default 0), `snapcraft-channel`, `snap-review`, `snap-review-opts`, `publish`, `publish-channel` and `upload-artifact`.
 The `snapcraft-token` secret is required when publishing.
-Publishing is enabled by default for trusted events and is skipped for pull requests from forks.
+Publishing is enabled by default only for pull requests from the same repository. Set `publish: true` to publish on other trusted events;
+publishing from pull requests from forks is always skipped.
 The default publish channel is `edge/pr-<number>` on pull requests and `edge/ci-<run_number>` otherwise.
 The caller must grant `contents: read`.
 Explicitly map the secrets in each caller; secrets are not passed automatically.

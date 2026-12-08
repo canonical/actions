@@ -11,9 +11,6 @@ on:
         description: Snap name; defaults to the caller repository name
         type: string
         default: ''
-      snapcraft-channel:
-        type: string
-        default: stable
       continue-on-error:
         type: boolean
         default: true
@@ -29,11 +26,17 @@ jobs:
     permissions: {}
     timeout-minutes: 5
     steps:
-    - name: Close obsolete channel
-      uses: canonical/actions/close-snap@78e8dd5f693653767f2c60c4a6a421a1ebed35af # release @ 2025.06.05
+    - name: Install Snapcraft
+      env:
+        SNAPCRAFT_CHANNEL: stable
+      run: sudo snap install snapcraft --classic --channel "$SNAPCRAFT_CHANNEL"
+
+    - name: Close channel
       continue-on-error: ${{ inputs.continue-on-error }}
-      with:
-        name: ${{ inputs.name }}
-        channel: ${{ inputs.channel || format('edge/pr-{0}', github.event.number) }}
-        snapcraft-channel: ${{ inputs.snapcraft-channel }}
-        snapcraft-token: ${{ secrets.snapcraft-token }}
+      env:
+        SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.snapcraft-token }}
+        CHANNEL: ${{ inputs.channel || format('edge/pr-{0}', github.event.number) }}
+        SNAP_NAME: ${{ inputs.name }}
+      run: |
+        snap_name="${SNAP_NAME:-${GITHUB_REPOSITORY#*/}}"
+        snapcraft close "$(printf '%s' "$snap_name" | tr '[:upper:]' '[:lower:]')" "$CHANNEL"

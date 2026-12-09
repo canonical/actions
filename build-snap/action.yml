@@ -6,6 +6,12 @@ inputs:
   publish:
     description: |
       Whether to publish the snap on the store.
+    default: false
+  upload-artifact:
+    description: |
+      Upload the built snap: `true` always, `false` never, empty when not publishing or publication fails.
+      The default `failure` preserves uploading only when publication fails.
+    default: failure
   snapcraft-token:
     description: |
       The token obtained with `snapcraft export-login --acls package_access,package_push,package_release -`. Required to publish.
@@ -74,6 +80,10 @@ outputs:
     value: ${{ steps.build-snap.outputs.snap-name }}
     description: |
       Filename of the built snap.
+  revision:
+    value: ${{ steps.publish-snap.outputs.revision }}
+    description: |
+      Snap Store revision created by a successful publication.
 
 runs:
   using: composite
@@ -178,10 +188,19 @@ runs:
       PUBLISH_CHANNEL: ${{ inputs.publish-channel }}
     run: |
       [ "${PUBLISH}" == "true" ] || exit 0
-      snapcraft upload "${SNAP_PATH}" --release "${PUBLISH_CHANNEL}"
+      output="$(snapcraft upload "${SNAP_PATH}" --release "${PUBLISH_CHANNEL}")"
+      printf '%s\n' "$output"
+      revision="$(sed -nE 's/.*Revision ([0-9]+).*/\1/p' <<<"$output" | head -n1)"
+      if [ -n "$revision" ]; then
+        echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      fi
 
-  - name: Upload the built snap as an artifact, if publishing failed
-    if: failure() && steps.publish-snap.outcome == 'failure'
+  - name: Upload the built snap as an artifact
+    if: >-
+      ${{ always() && steps.build-snap.outcome == 'success' &&
+          (inputs.upload-artifact == 'true' ||
+          (inputs.upload-artifact == '' && (inputs.publish != 'true' || steps.publish-snap.outcome != 'success')) ||
+          (inputs.upload-artifact == 'failure' && failure() && steps.publish-snap.outcome == 'failure')) }}
     uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
     with:
       retention-days: 10

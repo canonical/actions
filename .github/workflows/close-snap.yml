@@ -1,0 +1,42 @@
+name: Close snap channel
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        description: Snap channel to close (`edge/pr-<number>` by default)
+        type: string
+        default: ''
+      name:
+        description: Snap name; defaults to the caller repository name
+        type: string
+        default: ''
+      continue-on-error:
+        type: boolean
+        default: true
+    secrets:
+      snapcraft-token:
+        required: true
+
+permissions: {}
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+    steps:
+    - name: Install Snapcraft
+      env:
+        SNAPCRAFT_CHANNEL: stable
+      run: sudo snap install snapcraft --classic --channel "$SNAPCRAFT_CHANNEL"
+
+    - name: Close channel
+      continue-on-error: ${{ inputs.continue-on-error }}
+      env:
+        SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.snapcraft-token }}
+        CHANNEL: ${{ inputs.channel || format('edge/pr-{0}', github.event.number) }}
+        SNAP_NAME: ${{ inputs.name }}
+      run: |
+        snap_name="${SNAP_NAME:-${GITHUB_REPOSITORY#*/}}"
+        snapcraft close "$(printf '%s' "$snap_name" | tr '[:upper:]' '[:lower:]')" "$CHANNEL"

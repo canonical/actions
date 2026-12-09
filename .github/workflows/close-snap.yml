@@ -15,7 +15,7 @@ on:
         type: boolean
         default: true
     secrets:
-snapcraft-token:
+      snapcraft-token:
         required: true
 
 permissions: {}

@@ -31,7 +31,7 @@ Tests belong in dependent caller jobs, not in this build workflow.
 The common `channel` output is the selected channel for the strategy. Per-architecture outputs include `<arch>-artifact-name`,
 `<arch>-revision`, `<arch>-runner` (JSON-encoded and empty for remote builds), and `<arch>-result`.
 The `result`, `successful-result`, and `native-result` outputs are JSON arrays for `strategy.matrix.include`.
-`successful-result` contains only successful builds; `native-result` contains builds with a native runner, including failed builds.
+`successful-result` contains only successful builds; `native-result` contains successful builds with a native runner.
 Each entry has `architecture`, `artifact-name`, `revision`, `runner`, `result`, and `channel` fields. `runner` is a string or an array
 of labels for native builds, and an empty string for remote builds. The arrays include only architectures with recorded results;
 builds cancelled before recording their outputs and architectures without a corresponding per-architecture workflow output are omitted.

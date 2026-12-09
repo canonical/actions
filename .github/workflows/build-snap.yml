@@ -78,7 +78,7 @@ on:
         description: JSON matrix entries for successful architectures
         value: ${{ jobs.collect-results.outputs.successful-result }}
       native-result:
-        description: JSON matrix entries for architectures with a native runner, regardless of build result
+        description: JSON matrix entries for successful architectures with a native runner
         value: ${{ jobs.collect-results.outputs.native-result }}
       amd64-artifact-name:
         description: Filename of the amd64 artifact
@@ -309,5 +309,5 @@ jobs:
              }] as $result
           | "result=\($result | tojson)",
             "successful-result=\($result | map(select(.result == "success")) | tojson)",
-            "native-result=\($result | map(select(.runner != "" and .runner != [])) | tojson)"
+            "native-result=\($result | map(select(.result == "success" and .runner != "" and .runner != [])) | tojson)"
         ' >> "$GITHUB_OUTPUT"

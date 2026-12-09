@@ -241,7 +241,7 @@ jobs:
         snapcraft-channel: ${{ inputs.snapcraft-channel }}
         review: ${{ inputs.snap-review }}
         review-opts: ${{ inputs.snap-review-opts }}
-        publish: ${{ inputs.publish && (github.event_name != 'pull_request' || github.repository == github.event.pull_request.head.repo.full_name) }}
+        publish: ${{ inputs.publish && ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.repository == github.event.pull_request.head.repo.full_name) }}
         publish-channel: ${{ env.PUBLISH_CHANNEL }}
         upload-artifact: ${{ inputs.upload-artifact }}
         snapcraft-token: ${{ secrets.snapcraft-token }}

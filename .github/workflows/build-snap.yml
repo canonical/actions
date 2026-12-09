@@ -6,7 +6,7 @@ on:
       architectures:
         description: JSON array of snap architectures to build
         type: string
-        required: true
+        default: '["amd64","arm64"]'
       runner:
         description: Override the architecture-based runner selection
         type: string

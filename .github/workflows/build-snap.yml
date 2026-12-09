@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       architectures:
-        description: JSON array of snap architectures to build
+        description: JSON array of snap architectures to build; empty uses the default
         type: string
         default: '["amd64","arm64"]'
       runner:
@@ -176,7 +176,7 @@ jobs:
     strategy:
       fail-fast: ${{ inputs.fail-fast }}
       matrix:
-        architecture: ${{ fromJSON(inputs.architectures) }}
+        architecture: ${{ fromJSON(inputs.architectures || '["amd64","arm64"]') }}
     outputs:
       channel: ${{ env.PUBLISH_CHANNEL }}
       amd64-artifact-name: ${{ steps.record.outputs.amd64-artifact-name }}

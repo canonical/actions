@@ -9,6 +9,7 @@ Pin `<ref>` to a reviewed commit.
 ## Building
 
 `build-snap.yml` accepts `architectures` as a JSON array and defaults to `'["amd64","arm64"]'`.
+Omitting the input or passing an empty string uses that default.
 It selects `ubuntu-26.04-arm` for arm64, [`self-hosted`, architecture, `medium`] for s390x and ppc64el, and `ubuntu-latest` otherwise.
 The build action uses remote builds when the selected runner does not match the requested architecture.
 Set `runner` to override this selection.

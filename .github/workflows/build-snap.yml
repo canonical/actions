@@ -269,7 +269,7 @@ jobs:
           printf '%s-revision=%s\n' "$ARCHITECTURE" "$REVISION"
           printf '%s-result=%s\n' "$ARCHITECTURE" "$BUILD_RESULT"
           if [ "$NATIVE_BUILD" = "true" ]; then
-            printf '%s-runner=%s\n' "$ARCHITECTURE" "$RUNNER"
+            printf '%s-runner<<EOF\n%s\nEOF\n' "$ARCHITECTURE" "$RUNNER"
           fi
         } >> "$GITHUB_OUTPUT"
 

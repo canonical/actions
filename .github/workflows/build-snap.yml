@@ -71,6 +71,12 @@ on:
       channel:
         description: Channel used to publish snaps in this strategy
         value: ${{ jobs.build.outputs.channel }}
+      result:
+        description: JSON matrix entries for architectures with recorded results
+        value: ${{ jobs.collect-results.outputs.result }}
+      successful-result:
+        description: JSON matrix entries for successful architectures
+        value: ${{ jobs.collect-results.outputs.successful-result }}
       amd64-artifact-name:
         description: Filename of the amd64 artifact
         value: ${{ jobs.build.outputs.amd64-artifact-name }}
@@ -269,3 +275,34 @@ jobs:
       uses: canonical/action-tmate@bda82e73586a62bf621881aab872a527c8a46e2d # main @ 2026.03.02
       with:
         limit-access-to-actor: true
+
+  collect-results:
+    if: ${{ always() }}
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      result: ${{ steps.matrix.outputs.result }}
+      successful-result: ${{ steps.matrix.outputs.successful-result }}
+    steps:
+    - name: Collect architecture results
+      id: matrix
+      env:
+        BUILD_OUTPUTS: ${{ toJSON(needs.build.outputs) }}
+      run: |
+        jq --raw-output --null-input --argjson outputs "$BUILD_OUTPUTS" '
+          [$outputs | to_entries[]
+           | select((.key | endswith("-result")) and .value != "")
+           | (.key | sub("-result$"; "")) as $architecture
+           | ($outputs[$architecture + "-runner"] // "") as $runner
+           | {
+               architecture: $architecture,
+               "artifact-name": ($outputs[$architecture + "-artifact-name"] // ""),
+               revision: ($outputs[$architecture + "-revision"] // ""),
+               runner: (if $runner == "" then "" else $runner | fromjson end),
+               result: .value,
+               channel: ($outputs.channel // "")
+             }] as $result
+          | "result=\($result | tojson)",
+            "successful-result=\($result | map(select(.result == "success")) | tojson)"
+        ' >> "$GITHUB_OUTPUT"

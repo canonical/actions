@@ -30,6 +30,13 @@ Tests belong in dependent caller jobs, not in this build workflow.
 
 The common `channel` output is the selected channel for the strategy. Per-architecture outputs include `<arch>-artifact-name`,
 `<arch>-revision`, `<arch>-runner` (JSON-encoded and empty for remote builds), and `<arch>-result`.
+The `result` and `successful-result` outputs are JSON arrays for `strategy.matrix.include`; the latter contains only successful builds.
+Each entry has `architecture`, `artifact-name`, `revision`, `runner`, `result`, and `channel` fields. `runner` is a string or an array
+of labels for native builds, and an empty string for remote builds. The arrays include only architectures with recorded results;
+builds cancelled before recording their outputs and architectures without a corresponding per-architecture workflow output are omitted.
+Downstream jobs can use `include: ${{ fromJSON(needs.build.outputs.successful-result) }}` and access fields such as
+`${{ matrix.architecture }}` and `${{ matrix.artifact-name }}`. Guard against an empty array before starting a matrix job.
+Use `always()` in downstream job conditions to inspect results when a build fails.
 By default, the built snap is uploaded as an artifact unless publishing succeeds. Set `upload-artifact: true` to always upload or
 `upload-artifact: false` to never upload. Each architecture's outputs remain distinct when the reusable workflow runs its internal matrix.
 

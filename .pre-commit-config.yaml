@@ -8,7 +8,7 @@ repos:
 
 # static analysis tool for GitHub Actions
 - repo: https://github.com/zizmorcore/zizmor-pre-commit
-  rev: 451b56af716f9f0d0c2b816503a3fd0cf8b036fa  # frozen: v1.29.0
+  rev: a8821fe59d8acea05adef9c37bbe982230518200  # frozen: v1.34.0
   hooks:
   - id: zizmor
     args:
